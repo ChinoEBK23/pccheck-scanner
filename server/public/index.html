@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBK PC CHECK // Customer Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06080d;
+      --sidebar: #0b0e16;
+      --surface: rgba(15, 19, 29, 0.85);
+      --surface-2: rgba(24, 30, 45, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #7c8ba1;
+      --accent: #ef4444;
+      --indigo: #6366f1;
+      --ok: #10b981;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(239, 68, 68, 0.12), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(99, 102, 241, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    /* Sidebar */
+    aside {
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #6366f1);
+      display: grid; place-items: center;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-item.active {
+      color: #fff;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; box-shadow: 0 0 8px var(--ok); }
+
+    /* Main */
+    main { flex: 1; padding: 28px 34px; overflow-y: auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-box { background: var(--surface-2); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.8rem; font-weight: 800; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+    input, select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+    }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); box-shadow: none; }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: none; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge.waiting { background: rgba(124,139,161,0.15); color: var(--muted); }
+    .badge.scanning { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .badge.completed { background: rgba(16,185,129,0.15); color: var(--ok); }
+    .badge.CRITICAL { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .badge.WARNING { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge.INFO { background: rgba(99,102,241,0.18); color: #a5b4fc; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    tr:hover td { background: rgba(255,255,255,0.02); cursor: pointer; }
+    .pin-mono { font-family: 'JetBrains Mono', monospace; color: #f87171; font-weight: 700; }
+
+    .finding {
+      border-left: 3px solid var(--border);
+      background: var(--surface-2);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 10px;
+    }
+    .finding.CRITICAL { border-left-color: var(--accent); }
+    .finding.WARNING { border-left-color: var(--warning); }
+    .finding.INFO { border-left-color: var(--indigo); }
+    .finding-title { font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .finding-detail { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-top: 6px; word-break: break-all; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <h1>EBK <span>PC CHECK</span></h1>
+        <p class="muted" style="font-size:0.72rem;">Customer Panel</p>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-item active" onclick="switchTab('overview', this)">Dashboard</div>
+      <div class="nav-item" onclick="switchTab('generate', this)">Generar PIN</div>
+      <div class="nav-item" onclick="switchTab('history', this)">Historial de Scans</div>
+      <div class="nav-item" onclick="switchTab('download', this)">Descargar Cliente</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div><span class="dot"></span><strong>API Online</strong></div>
+      <div style="margin-top:4px;">FiveM Forensic v1.0</div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="tab-overview">
+      <div class="page-header">
+        <h2>Dashboard General</h2>
+        <button class="secondary" onclick="loadSessions()">Actualizar</button>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-label">Total Scans</div><div class="stat-val" id="statTotal">0</div></div>
+        <div class="stat-box"><div class="stat-label">Completados</div><div class="stat-val" style="color:var(--ok)" id="statDone">0</div></div>
+        <div class="stat-box"><div class="stat-label">En Espera</div><div class="stat-val" style="color:#a5b4fc" id="statWait">0</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;font-size:1rem;">Últimas Sesiones</h3>
+        <div id="overviewTable"></div>
+      </div>
+    </section>
+
+    <!-- GENERATE PIN -->
+    <section id="tab-generate" class="hidden">
+      <div class="page-header"><h2>Generar PIN de PC Check</h2></div>
+      <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <input id="staffName" placeholder="Tu nombre (Staff)" value="Admin" style="width:180px;" />
+        <input id="targetPlayer" placeholder="Jugador a revisar (ID / Discord)" style="flex:1;min-width:220px;" />
+        <button onclick="createSession()">+ Generar PIN</button>
+      </div>
+      <div id="pinResultCard"></div>
+    </section>
+
+    <!-- HISTORY & REPORT -->
+    <section id="tab-history" class="hidden">
+      <div class="page-header">
+        <h2>Historial y Reportes</h2>
+        <button class="secondary" onclick="loadSessions()">Actualizar</button>
+      </div>
+      <div class="card" id="historyTable"></div>
+      <div class="card hidden" id="reportPanel"></div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="tab-download" class="hidden">
+      <div class="page-header"><h2>Descargar Escáner Cliente</h2></div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">EBK PC Check Scanner</h3>
+        <p class="muted" style="margin-bottom:16px;">Envía este enlace al jugador para que descargue y ejecute el escáner con su PIN de 6 dígitos.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/download"><button>Descargar Escáner</button></a>
+          <button class="secondary" onclick="navigator.clipboard.writeText(window.location.origin + '/download')">Copiar Link de Descarga</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allSessions = [];
+
+    function switchTab(name, el) {
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    async function createSession() {
+      const staffName = document.getElementById('staffName').value.trim() || 'Staff';
+      const targetPlayer = document.getElementById('targetPlayer').value.trim() || 'Jugador';
+      const res = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ staffName, targetPlayer })
+      });
+      const s = await res.json();
+      const dlUrl = window.location.origin + '/download';
+      const discordMsg = `**EBK PC CHECK**\nDescarga: ${dlUrl}\nPIN: \`${s.pin}\``;
+      document.getElementById('pinResultCard').innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <div class="muted">PIN para <strong>${escapeHtml(s.targetPlayer)}</strong></div>
+              <div class="pin-mono" style="font-size:2rem;">#${s.pin}</div>
+            </div>
+            <span class="badge waiting">waiting</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input readonly value="${dlUrl}" style="flex:1;min-width:220px;font-family:'JetBrains Mono',monospace;" />
+            <button class="secondary" onclick="navigator.clipboard.writeText('${dlUrl}')">Copiar Link</button>
+            <button onclick="navigator.clipboard.writeText(\`${discordMsg}\`)">Copiar para Discord</button>
+          </div>
+        </div>
+      `;
+      loadSessions();
+    }
+
+    async function loadSessions() {
+      const res = await fetch('/api/sessions');
+      allSessions = await res.json();
+      document.getElementById('statTotal').textContent = allSessions.length;
+      document.getElementById('statDone').textContent = allSessions.filter(s => s.status === 'completed').length;
+      document.getElementById('statWait').textContent = allSessions.filter(s => s.status !== 'completed').length;
+
+      const tableHtml = allSessions.length ? `
+        <table>
+          <thead><tr><th>PIN</th><th>Jugador</th><th>Staff</th><th>Estado</th><th>Fecha</th></tr></thead>
+          <tbody>
+            ${allSessions.map(s => `
+              <tr onclick="openReport('${s.pin}')">
+                <td class="pin-mono">#${s.pin}</td>
+                <td>${escapeHtml(s.targetPlayer)}</td>
+                <td class="muted">${escapeHtml(s.staffName)}</td>
+                <td><span class="badge ${s.status}">${s.status}</span></td>
+                <td class="muted">${new Date(s.createdAt).toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p class="muted">No hay sesiones registradas aún.</p>';
+
+      document.getElementById('overviewTable').innerHTML = tableHtml;
+      document.getElementById('historyTable').innerHTML = tableHtml;
+    }
+
+    async function openReport(pin) {
+      switchTab('history', document.querySelectorAll('.nav-item')[2]);
+      const res = await fetch('/api/sessions/' + pin);
+      const s = await res.json();
+      const panel = document.getElementById('reportPanel');
+      panel.classList.remove('hidden');
+
+      if (s.status !== 'completed' || !s.report) {
+        panel.innerHTML = `<h3>Sesión #${s.pin} — ${escapeHtml(s.targetPlayer)}</h3><p class="muted" style="margin-top:8px;">Esperando a que el jugador complete el escaneo.</p>`;
+        return;
+      }
+
+      const r = s.report;
+      const findings = r.findings || [];
+      window._currentFindings = findings;
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <h3>Reporte #${s.pin} — ${escapeHtml(s.targetPlayer)}</h3>
+            <p class="muted">PC: ${escapeHtml(r.system?.hostname || '?')} · Usuario: ${escapeHtml(r.system?.username || '?')}</p>
+          </div>
+          <button class="danger" onclick="deleteSession('${s.pin}')">Eliminar</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <input id="filterText" placeholder="Buscar..." oninput="renderFindings()" style="flex:1;" />
+          <select id="filterSev" onchange="renderFindings()">
+            <option value="ALL">Todas</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="WARNING">WARNING</option>
+            <option value="INFO">INFO</option>
+          </select>
+        </div>
+        <div id="findingsContainer"></div>
+      `;
+      renderFindings();
+    }
+
+    function renderFindings() {
+      const q = (document.getElementById('filterText')?.value || '').toLowerCase();
+      const sev = document.getElementById('filterSev')?.value || 'ALL';
+      const list = (window._currentFindings || []).filter(f => {
+        if (sev !== 'ALL' && f.severity !== sev) return false;
+        if (q && !(f.title + ' ' + f.category + ' ' + f.detail).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('findingsContainer').innerHTML = list.length ? list.map(f => `
+        <div class="finding ${f.severity}">
+          <div class="finding-title">
+            <span>[${escapeHtml(f.category)}] ${escapeHtml(f.title)}</span>
+            <span class="badge ${f.severity}">${f.severity}</span>
+          </div>
+          <div class="finding-detail">${escapeHtml(f.detail)}</div>
+        </div>
+      `).join('') : '<p class="muted">Sin hallazgos.</p>';
+    }
+
+    async function deleteSession(pin) {
+      await fetch('/api/sessions/' + pin, { method: 'DELETE' });
+      document.getElementById('reportPanel').classList.add('hidden');
+      loadSessions();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    loadSessions();
+    setInterval(loadSessions, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "983112": {
+    "pin": "983112",
+    "staffName": "Admin",
+    "targetPlayer": "Jugador",
+    "status": "waiting",
+    "createdAt": "2026-12-17T23:40:53.536Z",
+    "completedAt": null,
+    "report": null
+  }
+}

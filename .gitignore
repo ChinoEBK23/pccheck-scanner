@@ -1,0 +1,6 @@
+node_modules/
+server/node_modules/
+server/sessions.json
+client/dist/
+client/build/
+__pycache__/

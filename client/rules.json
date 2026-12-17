@@ -1,0 +1,33 @@
+{
+  "suspicious_keywords": [
+    "eulen",
+    "redengine",
+    "skript",
+    "hxcheat",
+    "tigo",
+    "lynx",
+    "desudo",
+    "hammafia",
+    "brutan",
+    "injector",
+    "spoofer",
+    "hwids",
+    "bypass",
+    "xenos",
+    "extremeinjector",
+    "processhacker",
+    "nexus",
+    "south"
+  ],
+  "suspicious_domains": [
+    "keyauth.win",
+    "keyauth.cc",
+    "eulencheats.com",
+    "redengine.eu",
+    "skript.gg"
+  ],
+  "suspicious_hashes": [
+    "9AF06A7F52DF6A6D1A15ED8E55D27A2429AD8FF1DCC3DA28072D5A8E223B632D",
+    "21C0231A96E0B6DD79B70AAE2CC64F532670051A93A2EECE937BF0423467BCA8"
+  ]
+}
